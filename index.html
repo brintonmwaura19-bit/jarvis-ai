@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #050910;
+    color: white;
+    min-height: 100vh;
+}
+
+header {
+    padding: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #172c3d;
+}
+
+.logo {
+    color: #20cfff;
+    font-size: 25px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.status {
+    color: #25e6a5;
+    font-size: 12px;
+}
+
+main {
+    max-width: 850px;
+    margin: auto;
+    padding: 35px 20px;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.orb {
+    width: 135px;
+    height: 135px;
+    margin: 10px auto 25px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #27dfff, #08618f 50%, #04101d);
+    box-shadow: 0 0 35px #009dff, 0 0 85px #0055a5;
+    animation: pulse 3s infinite alternate;
+}
+
+@keyframes pulse {
+    from { transform: scale(0.95); }
+    to { transform: scale(1.05); }
+}
+
+h1 {
+    font-size: 35px;
+    letter-spacing: 4px;
+    color: #27cfff;
+}
+
+.subtitle {
+    color: #8295a9;
+    margin-top: 12px;
+}
+
+.chat {
+    background: #0b1420;
+    border: 1px solid #18334b;
+    border-radius: 15px;
+    padding: 20px;
+    min-height: 300px;
+}
+
+.messages {
+    height: 310px;
+    overflow-y: auto;
+    margin-bottom: 15px;
+}
+
+.message {
+    padding: 13px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.bot {
+    background: #112b40;
+    border-left: 3px solid #20cfff;
+}
+
+.user {
+    background: #173b4d;
+    margin-left: 35px;
+    border-left: 3px solid #16d5a4;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    background: #050d17;
+    border: 1px solid #24465d;
+    color: white;
+    padding: 15px;
+    border-radius: 9px;
+    outline: none;
+}
+
+button {
+    background: #087bb4;
+    border: none;
+    color: white;
+    padding: 13px 18px;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0caee9;
+}
+
+.clear {
+    margin-top: 15px;
+    background: #273342;
+}
+
+footer {
+    text-align: center;
+    color: #607589;
+    padding: 25px;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">JARVIS</div>
+    <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+
+<section class="hero">
+    <div class="orb"></div>
+    <h1>JARVIS AI</h1>
+    <p class="subtitle">Your personal intelligent assistant</p>
+</section>
+
+<section class="chat">
+
+    <div class="messages" id="messages">
+        <div class="message bot">
+            <strong>JARVIS:</strong><br>
+            Hello! I am JARVIS. How may I assist you today?
+        </div>
+    </div>
+
+    <div class="controls">
+        <input id="question"
+        placeholder="Ask JARVIS anything..."
+        onkeydown="if(event.key==='Enter') sendMessage()">
+
+        <button onclick="sendMessage()">SEND</button>
+    </div>
+
+    <button class="clear" onclick="clearChat()">Clear chat</button>
+
+</section>
+
+</main>
+
+<footer>
+    JARVIS AI © 2026 | Powered by Intelligence
+</footer>
+
+<script>
+
+const messages = document.getElementById("messages");
+const question = document.getElementById("question");
+
+function addMessage(sender, text, type) {
+    const div = document.createElement("div");
+    div.className = "message " + type;
+
+    const strong = document.createElement("strong");
+    strong.textContent = sender + ":";
+
+    div.appendChild(strong);
+    div.appendChild(document.createElement("br"));
+    div.appendChild(document.createTextNode(text));
+
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+function sendMessage() {
+    const text = question.value.trim();
+
+    if (!text) return;
+
+    addMessage("YOU", text, "user");
+    question.value = "";
+
+    setTimeout(() => {
+        addMessage("JARVIS",
+        "I'm currently running in demonstration mode. My AI brain will be connected in the next development stage.",
+        "bot");
+    }, 500);
+}
+
+function clearChat() {
+    messages.innerHTML = "";
+    addMessage("JARVIS", "Conversation cleared. How can I help?", "bot");
+}
+
+</script>
+
+</body>
+</html>
