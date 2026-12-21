@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,235 +7,521 @@
 <title>JARVIS AI</title>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: Arial, sans-serif;
+:root {
+  --bg:#050910;
+  --panel:#0b1522;
+  --line:#19344b;
+  --blue:#19c9ff;
+  --muted:#8498aa;
 }
-
-body {
-    background: #050910;
-    color: white;
-    min-height: 100vh;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:#fff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
 }
-
-header {
-    padding: 22px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #172c3d;
+button,input{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:260px;
+  background:#080f19;
+  border-right:1px solid var(--line);
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
 }
-
-.logo {
-    color: #20cfff;
-    font-size: 25px;
-    font-weight: bold;
-    letter-spacing: 3px;
+.logo{
+  font-size:26px;
+  letter-spacing:4px;
+  color:var(--blue);
+  font-weight:bold;
 }
-
-.status {
-    color: #25e6a5;
-    font-size: 12px;
+.small{font-size:11px;color:var(--muted);letter-spacing:2px}
+.new-chat,.history-item{
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#101d2b;
+  color:white;
+  text-align:left;
+  width:100%;
 }
-
-main {
-    max-width: 850px;
-    margin: auto;
-    padding: 35px 20px;
+.new-chat:hover,.history-item:hover{border-color:var(--blue)}
+.history-title{color:var(--muted);font-size:12px}
+.history-list{display:flex;flex-direction:column;gap:8px}
+.history-item{
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  font-size:13px;
 }
-
-.hero {
-    text-align: center;
-    margin-bottom: 35px;
+.sidebar-bottom{margin-top:auto;color:var(--muted);font-size:12px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  height:65px;
+  padding:0 25px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
 }
-
-.orb {
-    width: 135px;
-    height: 135px;
-    margin: 10px auto 25px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #27dfff, #08618f 50%, #04101d);
-    box-shadow: 0 0 35px #009dff, 0 0 85px #0055a5;
-    animation: pulse 3s infinite alternate;
+.status{color:#28dba6;font-size:12px}
+.content{
+  width:100%;
+  max-width:850px;
+  margin:auto;
+  padding:30px 20px;
+  flex:1;
+  display:flex;
+  flex-direction:column;
 }
-
-@keyframes pulse {
-    from { transform: scale(0.95); }
-    to { transform: scale(1.05); }
+.hero{text-align:center;margin-bottom:25px}
+.orb{
+  width:105px;height:105px;
+  margin:5px auto 22px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#a5f3ff,#1287c9 35%,#06203c 70%);
+  box-shadow:0 0 25px #078edb,0 0 65px #075a9b;
+  animation:pulse 3s ease-in-out infinite alternate;
 }
-
-h1 {
-    font-size: 35px;
-    letter-spacing: 4px;
-    color: #27cfff;
+@keyframes pulse{
+  to{transform:scale(1.07);box-shadow:0 0 45px #19c9ff,0 0 90px #075a9b}
 }
-
-.subtitle {
-    color: #8295a9;
-    margin-top: 12px;
+h1{color:var(--blue);letter-spacing:5px;font-size:32px}
+.subtitle{color:var(--muted);font-size:13px;margin-top:10px}
+.chatbox{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:18px;
+  flex:1;
+  min-height:300px;
+  display:flex;
+  flex-direction:column;
 }
-
-.chat {
-    background: #0b1420;
-    border: 1px solid #18334b;
-    border-radius: 15px;
-    padding: 20px;
-    min-height: 300px;
+.messages{
+  flex:1;
+  min-height:240px;
+  max-height:440px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+  padding:5px;
 }
-
-.messages {
-    height: 310px;
-    overflow-y: auto;
-    margin-bottom: 15px;
+.message{
+  padding:14px;
+  border-radius:11px;
+  max-width:90%;
+  line-height:1.6;
+  font-size:14px;
+  overflow-wrap:anywhere;
 }
-
-.message {
-    padding: 13px;
-    border-radius: 10px;
-    margin-bottom: 12px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
+.bot{background:#102b40;border-left:3px solid var(--blue);align-self:flex-start}
+.user{background:#153a43;border-right:3px solid #1bd5a6;align-self:flex-end}
+.message strong{color:var(--blue);display:block;margin-bottom:5px}
+.message.user strong{color:#1bd5a6}
+.message-actions{display:flex;gap:10px;margin-top:9px}
+.message-actions button{background:transparent;color:#91b4c8;border:0;font-size:11px}
+.composer{
+  display:flex;
+  gap:9px;
+  margin-top:15px;
 }
-
-.bot {
-    background: #112b40;
-    border-left: 3px solid #20cfff;
+.composer input{
+  flex:1;
+  min-width:0;
+  padding:15px;
+  border-radius:9px;
+  background:#050d17;
+  color:white;
+  border:1px solid #24465d;
+  outline:none;
 }
-
-.user {
-    background: #173b4d;
-    margin-left: 35px;
-    border-left: 3px solid #16d5a4;
+.composer input:focus{border-color:var(--blue)}
+.action{
+  border:0;
+  border-radius:9px;
+  padding:12px 15px;
+  background:#087bb4;
+  color:white;
 }
-
-.controls {
-    display: flex;
-    gap: 10px;
+.action:hover{background:#0ba9df}
+.mic.listening{background:#b52d46}
+.tools{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:13px;
 }
-
-input {
-    flex: 1;
-    min-width: 0;
-    background: #050d17;
-    border: 1px solid #24465d;
-    color: white;
-    padding: 15px;
-    border-radius: 9px;
-    outline: none;
+.tool-btn{
+  color:#a7c2d4;
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:9px 12px;
+  font-size:12px;
 }
-
-button {
-    background: #087bb4;
-    border: none;
-    color: white;
-    padding: 13px 18px;
-    border-radius: 9px;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #0caee9;
-}
-
-.clear {
-    margin-top: 15px;
-    background: #273342;
-}
-
-footer {
-    text-align: center;
-    color: #607589;
-    padding: 25px;
-    font-size: 12px;
+.tool-btn:hover{border-color:var(--blue);color:white}
+.footer{text-align:center;color:#526b7e;font-size:11px;padding:18px}
+.typing{color:var(--blue);font-size:13px;padding:10px}
+@media(max-width:700px){
+  .sidebar{display:none}
+  .topbar{padding:0 15px}
+  .content{padding:20px 12px}
+  h1{font-size:27px}
+  .composer{flex-wrap:wrap}
+  .composer input{width:100%;flex-basis:100%}
+  .chatbox{padding:12px}
 }
 </style>
 </head>
 
 <body>
+<div class="app">
 
-<header>
+<aside class="sidebar">
+  <div>
     <div class="logo">JARVIS</div>
-    <div class="status">● SYSTEM ONLINE</div>
-</header>
+    <div class="small">PERSONAL AI SYSTEM</div>
+  </div>
 
-<main>
+  <button class="new-chat" onclick="newChat()">＋ New conversation</button>
 
-<section class="hero">
-    <div class="orb"></div>
-    <h1>JARVIS AI</h1>
-    <p class="subtitle">Your personal intelligent assistant</p>
-</section>
+  <div class="history-title">RECENT CONVERSATIONS</div>
+  <div class="history-list" id="history"></div>
 
-<section class="chat">
+  <div class="sidebar-bottom">
+    <p>JARVIS AI SYSTEM</p>
+    <p style="margin-top:7px">Version 2.0</p>
+  </div>
+</aside>
 
-    <div class="messages" id="messages">
-        <div class="message bot">
-            <strong>JARVIS:</strong><br>
-            Hello! I am JARVIS. How may I assist you today?
-        </div>
+<main class="main">
+  <header class="topbar">
+    <strong>AI ASSISTANT</strong>
+    <span class="status">● SYSTEM ONLINE</span>
+  </header>
+
+  <section class="content">
+
+    <div class="hero">
+      <div class="orb"></div>
+      <h1>JARVIS AI</h1>
+      <p class="subtitle">YOUR PERSONAL INTELLIGENCE ASSISTANT</p>
     </div>
 
-    <div class="controls">
-        <input id="question"
-        placeholder="Ask JARVIS anything..."
-        onkeydown="if(event.key==='Enter') sendMessage()">
+    <section class="chatbox">
+      <div class="messages" id="messages"></div>
 
-        <button onclick="sendMessage()">SEND</button>
+      <div class="composer">
+        <input id="question" placeholder="Ask JARVIS anything..."
+        autocomplete="off">
+        <button class="action mic" id="mic" onclick="startVoice()" title="Voice input">🎙</button>
+        <button class="action" onclick="sendMessage()">SEND</button>
+      </div>
+
+      <div class="tools">
+        <button class="tool-btn" onclick="toggleSpeech()" id="speechBtn">🔊 Voice ON</button>
+        <button class="tool-btn" onclick="clearChat()">Clear chat</button>
+      </div>
+    </section>
+
+    <div class="footer">
+      JARVIS AI © 2026 · YOUR DIGITAL ASSISTANT
     </div>
 
-    <button class="clear" onclick="clearChat()">Clear chat</button>
-
-</section>
-
+  </section>
 </main>
-
-<footer>
-    JARVIS AI © 2026 | Powered by Intelligence
-</footer>
+</div>
 
 <script>
+
+// ==================================
+// JARVIS CONFIGURATION
+// ==================================
+
+// Keep empty until a secure AI backend is connected.
+// Never put a private API key in this public file.
+const API_URL = "";
+
+let currentChat = [];
+let speechEnabled = true;
+let listening = false;
 
 const messages = document.getElementById("messages");
 const question = document.getElementById("question");
 
-function addMessage(sender, text, type) {
-    const div = document.createElement("div");
-    div.className = "message " + type;
+// ==================================
+// CHAT DISPLAY
+// ==================================
 
-    const strong = document.createElement("strong");
-    strong.textContent = sender + ":";
+function addMessage(sender,text,type){
 
-    div.appendChild(strong);
-    div.appendChild(document.createElement("br"));
-    div.appendChild(document.createTextNode(text));
+  const div = document.createElement("div");
+  div.className = "message " + type;
 
-    messages.appendChild(div);
-    messages.scrollTop = messages.scrollHeight;
+  const strong = document.createElement("strong");
+  strong.textContent = sender;
+
+  const content = document.createElement("div");
+  content.textContent = text;
+
+  div.appendChild(strong);
+  div.appendChild(content);
+
+  if(type === "bot"){
+    const actions = document.createElement("div");
+    actions.className = "message-actions";
+
+    const copy = document.createElement("button");
+    copy.textContent = "Copy";
+    copy.onclick = () => {
+      navigator.clipboard?.writeText(text);
+    };
+
+    const speak = document.createElement("button");
+    speak.textContent = "Speak";
+    speak.onclick = () => speakText(text);
+
+    actions.append(copy,speak);
+    div.appendChild(actions);
+  }
+
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+  currentChat.push({sender,text,type});
 }
 
-function sendMessage() {
-    const text = question.value.trim();
-
-    if (!text) return;
-
-    addMessage("YOU", text, "user");
-    question.value = "";
-
-    setTimeout(() => {
-        addMessage("JARVIS",
-        "I'm currently running in demonstration mode. My AI brain will be connected in the next development stage.",
-        "bot");
-    }, 500);
+function newChat(){
+  currentChat = [];
+  messages.innerHTML = "";
+  welcome();
+  saveHistory();
 }
 
-function clearChat() {
-    messages.innerHTML = "";
-    addMessage("JARVIS", "Conversation cleared. How can I help?", "bot");
+function clearChat(){
+  newChat();
 }
+
+function welcome(){
+  addMessage("JARVIS","Hello! I am JARVIS, your personal AI assistant. How may I assist you today?","bot");
+}
+
+// ==================================
+// AI CONNECTION
+// ==================================
+
+async function askAI(text){
+
+  if(!API_URL){
+    return "JARVIS is ready for its AI connection. The chatbot interface is working, but a secure AI backend has not yet been connected. We can connect the AI engine in the next setup stage.";
+  }
+
+  const response = await fetch(API_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      message:text,
+      history:currentChat.slice(-12)
+    })
+  });
+
+  if(!response.ok) throw new Error("AI service unavailable");
+
+  const data = await response.json();
+  return data.reply;
+}
+
+// ==================================
+// SEND MESSAGE
+// ==================================
+
+async function sendMessage(){
+
+  const text = question.value.trim();
+  if(!text) return;
+
+  addMessage("YOU",text,"user");
+  question.value = "";
+
+  const typing = document.createElement("div");
+  typing.className = "typing";
+  typing.textContent = "JARVIS is thinking...";
+  messages.appendChild(typing);
+
+  try{
+    const reply = await askAI(text);
+    typing.remove();
+    addMessage("JARVIS",reply,"bot");
+
+    if(speechEnabled) speakText(reply);
+
+  }catch(error){
+    typing.remove();
+    addMessage("JARVIS","I couldn't reach my AI service. Please check the connection and try again.","bot");
+  }
+
+  saveHistory();
+}
+
+// ==================================
+// VOICE INPUT
+// ==================================
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition = null;
+
+if(SpeechRecognition){
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onresult = event => {
+    question.value = event.results[0][0].transcript;
+    sendMessage();
+  };
+
+  recognition.onend = () => {
+    listening = false;
+    document.getElementById("mic").classList.remove("listening");
+  };
+
+  recognition.onerror = () => {
+    listening = false;
+    document.getElementById("mic").classList.remove("listening");
+  };
+}
+
+function startVoice(){
+
+  if(!recognition){
+    alert("Voice recognition is not supported in this browser. Try a supported browser.");
+    return;
+  }
+
+  if(listening){
+    recognition.stop();
+    return;
+  }
+
+  listening = true;
+  document.getElementById("mic").classList.add("listening");
+
+  recognition.start();
+}
+
+// ==================================
+// AI VOICE RESPONSES
+// ==================================
+
+function speakText(text){
+
+  if(!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-GB";
+  speech.rate = 0.95;
+  speech.pitch = 0.85;
+
+  speechSynthesis.speak(speech);
+}
+
+function toggleSpeech(){
+
+  speechEnabled = !speechEnabled;
+
+  document.getElementById("speechBtn").textContent =
+    speechEnabled ? "🔊 Voice ON" : "🔇 Voice OFF";
+
+  if(!speechEnabled) speechSynthesis.cancel();
+}
+
+// ==================================
+// LOCAL CONVERSATION HISTORY
+// ==================================
+
+function saveHistory(){
+
+  localStorage.setItem("jarvis_chat",JSON.stringify(currentChat));
+
+  const chats = JSON.parse(localStorage.getItem("jarvis_history") || "[]");
+
+  if(currentChat.length){
+    const entry = {
+      id:Date.now(),
+      title:currentChat.find(m=>m.type==="user")?.text || "New conversation",
+      messages:currentChat
+    };
+
+    const updated = [entry,...chats.filter(c=>c.id!==entry.id)].slice(0,15);
+
+    localStorage.setItem("jarvis_history",JSON.stringify(updated));
+  }
+
+  renderHistory();
+}
+
+function renderHistory(){
+
+  const history = document.getElementById("history");
+  history.innerHTML = "";
+
+  const chats = JSON.parse(localStorage.getItem("jarvis_history") || "[]");
+
+  chats.forEach(chat=>{
+
+    const button = document.createElement("button");
+    button.className = "history-item";
+    button.textContent = chat.title;
+
+    button.onclick = () => {
+      currentChat = chat.messages;
+      messages.innerHTML = "";
+
+      currentChat.forEach(m=>{
+        addMessage(m.sender,m.text,m.type);
+      });
+
+      currentChat = chat.messages;
+    };
+
+    history.appendChild(button);
+  });
+}
+
+function restoreChat(){
+
+  const saved = JSON.parse(localStorage.getItem("jarvis_chat") || "[]");
+
+  if(saved.length){
+    currentChat = [];
+    saved.forEach(m=>addMessage(m.sender,m.text,m.type));
+  }else{
+    welcome();
+  }
+
+  renderHistory();
+}
+
+question.addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+restoreChat();
 
 </script>
-
 </body>
 </html>
